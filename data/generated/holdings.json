@@ -2,12 +2,12 @@
   {
     "instrument_id": "NYSE:TSM",
     "type": "equity",
-    "weight": 0.6366853363304388,
+    "weight": 0.6345667158401026,
     "average_cost": 595.71616,
-    "price": 516.99358483,
-    "price_as_of": "2026-12-07",
-    "return": -0.13214779194507667,
-    "contribution": -0.13472800244485186,
+    "price": 513.280343202,
+    "price_as_of": "2026-12-08",
+    "return": -0.13838103166111862,
+    "contribution": -0.13930091507698203,
     "note_slug": null
   }
 ]
