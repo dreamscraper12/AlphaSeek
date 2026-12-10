@@ -318,5 +318,15 @@
     "date": "2026-12-08",
     "instrument_id": "CASH_AND_FX",
     "contribution": 0.0007052465845268096
+  },
+  {
+    "date": "2026-12-09",
+    "instrument_id": "NYSE:TSM",
+    "contribution": 0.0058566305183869955
+  },
+  {
+    "date": "2026-12-09",
+    "instrument_id": "CASH_AND_FX",
+    "contribution": -0.000663735781339952
   }
 ]
