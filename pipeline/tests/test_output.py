@@ -187,6 +187,7 @@ def test_holdings_json_computes_weight_return_and_contribution():
             "price": 165.0,  # 1650 AUD market value / 10 shares
             "price_as_of": "2026-01-06",
             "return": pytest.approx((165 / 150) - 1),
+            "unrealised_pnl": pytest.approx(150.0),  # 1650 market value - 150 x 10 cost
             "contribution": pytest.approx(0.03),
             "note_slug": "why-i-own-aaa",
         }
@@ -205,6 +206,21 @@ def test_holdings_json_return_is_none_with_zero_cost_basis():
     rows = holdings_json(ledger, Decimal("11650"), [position], {}, [])
     assert rows[0]["average_cost"] == 0.0
     assert rows[0]["return"] is None
+    assert rows[0]["unrealised_pnl"] is None
+
+
+def test_holdings_json_unrealised_pnl_for_a_short_option_gains_as_its_value_falls():
+    # Wrote 1 contract for A$200 of premium; it is now worth A$50, so the
+    # position carries a -A$50 market value and an A$150 unrealised gain.
+    ledger = _ledger([])
+    position = InstrumentValuation(
+        instrument_id="TEST:AAA", quantity=Decimal("-1"), price=Decimal("0.5"), currency="AUD",
+        price_as_of=date(2026, 1, 6), stale_business_days=0,
+        market_value_local=Decimal("-50"), market_value_aud=Decimal("-50"),
+    )
+    cost_basis = {"TEST:AAA": CostBasis(quantity=Decimal("-1"), average_cost_aud=Decimal("200"))}
+    rows = holdings_json(ledger, Decimal("10000"), [position], cost_basis, [])
+    assert rows[0]["unrealised_pnl"] == pytest.approx(150.0)
 
 
 def test_closed_positions_json_only_includes_fully_closed_instruments():

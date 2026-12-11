@@ -1,5 +1,5 @@
 ---
-import { formatCurrency, formatPercent, formatSignedPercent } from '../lib/format';
+import { formatCurrency, formatPercent, formatSignedCurrency, formatSignedPercent } from '../lib/format';
 import type { Holding } from '../lib/data';
 import { url } from '../lib/url';
 
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { holdings, compact = false } = Astro.props;
-const columnCount = compact ? 3 : 7;
+const columnCount = compact ? 3 : 8;
 ---
 
 <div class="table-scroll">
@@ -24,6 +24,7 @@ const columnCount = compact ? 3 : 7;
         {!compact && <th scope="col">Avg cost (A$)</th>}
         {!compact && <th scope="col">Price (A$)</th>}
         <th scope="col">Return (%)</th>
+        {!compact && <th scope="col">Unrealised P&amp;L (A$)</th>}
         {!compact && <th scope="col">Contribution (%)</th>}
       </tr>
     </thead>
@@ -45,6 +46,11 @@ const columnCount = compact ? 3 : 7;
             <td class:list={['numeric', h.return < 0 ? 'loss' : 'gain']}>
               {formatSignedPercent(h.return)}
             </td>
+            {!compact && (
+              <td class:list={['numeric', h.unrealised_pnl != null && (h.unrealised_pnl < 0 ? 'loss' : 'gain')]}>
+                {h.unrealised_pnl == null ? '—' : formatSignedCurrency(h.unrealised_pnl, 'AUD')}
+              </td>
+            )}
             {!compact && (
               <td class:list={['numeric', h.contribution < 0 ? 'loss' : 'gain']}>
                 {formatSignedPercent(h.contribution)}

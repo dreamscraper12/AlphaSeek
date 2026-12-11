@@ -21,6 +21,7 @@ export interface Holding {
   price: number;
   price_as_of: string;
   return: number;
+  unrealised_pnl: number | null;
   contribution: number;
   note_slug: string | null;
 }

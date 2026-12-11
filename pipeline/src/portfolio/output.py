@@ -179,6 +179,12 @@ def holdings_json(
                 "return": _optional_float(price_aud / basis.average_cost_aud - 1)
                 if basis.average_cost_aud
                 else None,
+                # Market value less cost basis, both in AUD, so it includes FX
+                # moves just as `return` does. Signed quantity keeps it right
+                # for short options: average cost there is premium received.
+                "unrealised_pnl": _optional_float(p.market_value_aud - basis.average_cost_aud * p.quantity)
+                if basis.average_cost_aud
+                else None,
                 "contribution": float(cumulative_contribution(attribution_rows, p.instrument_id)),
                 "note_slug": _latest_note_slug(ledger, p.instrument_id),
             }
