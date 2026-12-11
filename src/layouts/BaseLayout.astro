@@ -66,7 +66,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <footer class="site-footer">
       <p class="disclaimer">
         General information only, not personal advice. This site isn't provided under an
-        Australian financial services licence. I own the investments discussed. High risk.
+        Australian financial services licence. I own the investments discussed. High risk.{' '}
         <a href={url("/disclaimer")}>Full disclaimer</a>
       </p>
       <p class="meta">
@@ -161,7 +161,10 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     max-width: var(--measure);
   }
 
+  /* Spans the full footer, so the ledger link lines up with the nav's right
+     edge rather than stopping at the prose measure every <p> gets. */
   .meta {
+    max-width: none;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
