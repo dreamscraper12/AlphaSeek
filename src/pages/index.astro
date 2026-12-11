@@ -56,8 +56,9 @@ const inception = status.inception_date;
             <li>
               <span class="when">{formatDate(t.executed_at)}</span>
               <span>
-                {t.side === 'BUY' ? 'Bought' : 'Sold'} {t.quantity} {t.instrument_id} at {formatCurrency(t.price, t.currency)}
+                {t.side === 'BUY' ? 'Bought' : 'Sold'} {t.quantity} {t.instrument_id}
               </span>
+              <span class="price">{formatCurrency(t.price, t.currency)}</span>
             </li>
           ))
         }
@@ -119,6 +120,14 @@ const inception = status.inception_date;
     gap: var(--space-3);
     padding: var(--space-2) 0;
     border-bottom: 1px solid var(--rule);
+  }
+
+  .price {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    text-align: right;
+    white-space: nowrap;
   }
 
   .when {
