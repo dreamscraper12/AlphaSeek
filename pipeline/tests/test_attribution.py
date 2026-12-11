@@ -144,3 +144,33 @@ def test_weekend_trade_is_attributed_as_a_purchase_not_as_appearing_from_nowhere
     total = sum((r.contribution for r in rows if r.date == date(2026, 1, 5)), Decimal(0))
     expected_r = daily_return(nav_series[-1].nav_aud, nav_friday, external_flow_aud(ledger, date(2026, 1, 5), fx, after=date(2026, 1, 2)))
     assert abs(total - expected_r) < Decimal("1E-20")
+
+
+def test_round_trip_between_valuation_points_is_attributed_to_its_instrument():
+    # Bought and sold between two closes, so never held at a valuation point.
+    ledger = _ledger(
+        trades=[
+            _trade(trade_id="T1", executed_at="2026-01-06T10:00:00+11:00", side="BUY",
+                   quantity=Decimal("5"), price=Decimal("100.00")),
+            _trade(trade_id="T2", executed_at="2026-01-06T14:00:00+11:00", side="SELL",
+                   quantity=Decimal("5"), price=Decimal("120.00")),
+        ],
+        cashflows=[
+            Cashflow(date=date(2026, 1, 5), type="DEPOSIT", amount=Decimal("10000.00"), currency="AUD"),
+            Cashflow(date=date(2026, 1, 5), type="DEPOSIT", amount=Decimal("1000.00"), currency="USD"),
+        ],
+    )
+    fx = _FixedFxSource(Decimal("1.5"))
+    nav_series = build_nav_series(ledger, date(2026, 1, 6), _FixedPriceSource({}), fx)
+    rows = build_attribution(ledger, nav_series, fx)
+
+    # NAV on 5 Jan: A$10,000 + US$1,000 x 1.5 = A$11,500.
+    # Gain: 5 x (120 - 100) = US$100 x 1.5 = A$150, so 150 / 11,500.
+    aaa = [r for r in rows if r.instrument_id == "TEST:AAA"]
+    assert len(aaa) == 1
+    assert aaa[0].contribution == Decimal("150") / Decimal("11500")
+
+    d = nav_series[1].date
+    total = sum((r.contribution for r in rows if r.date == d), Decimal(0))
+    expected_r = daily_return(nav_series[1].nav_aud, nav_series[0].nav_aud, external_flow_aud(ledger, d, fx))
+    assert abs(total - expected_r) < Decimal("1E-20")

@@ -110,11 +110,17 @@ def build_attribution(
 
         mv_yesterday_by_id = {p.instrument_id: p.market_value_aud for p in prev.valuation.positions}
         mv_today_by_id = {p.instrument_id: p.market_value_aud for p in curr.valuation.positions}
-        instrument_ids = set(mv_yesterday_by_id) | set(mv_today_by_id)
 
         since = prev.date
         net_purchases = _net_purchases_by_instrument(ledger, d, fx_source, after=since)
         income = _income_by_instrument(ledger, d, fx_source, after=since)
+
+        # A position opened and closed between two valuation points (an IPO
+        # allocation sold on day one, say) is never held at a close, so it
+        # has no market value on either day. Its trades still move money,
+        # so it must get a line, or its gain silently vanishes from the
+        # attribution while still showing up in the portfolio's return.
+        instrument_ids = set(mv_yesterday_by_id) | set(mv_today_by_id) | set(net_purchases) | set(income)
 
         for instrument_id in instrument_ids:
             contribution = daily_contribution(
