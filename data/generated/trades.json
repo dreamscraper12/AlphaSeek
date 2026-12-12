@@ -1,5 +1,15 @@
 [
   {
+    "trade_id": "T4",
+    "executed_at": "2026-12-11T07:53:09+11:00",
+    "instrument_id": "NASDAQ:NVDA",
+    "side": "BUY",
+    "quantity": 10.0,
+    "price": 126.28,
+    "currency": "USD",
+    "note_slug": null
+  },
+  {
     "trade_id": "T3",
     "executed_at": "2026-11-20T06:37:00+11:00",
     "instrument_id": "NASDAQ:ANT",

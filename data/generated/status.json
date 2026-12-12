@@ -1,11 +1,11 @@
 {
-  "last_valuation_date": "2026-12-10",
+  "last_valuation_date": "2026-12-11",
   "inception_date": "2026-10-23",
   "inception_deposit": 3722.20432,
   "stale_prices": [],
   "warnings": [],
   "cash_by_currency": {
     "USD": 1073.7485,
-    "AUD": 141.21
+    "AUD": 197.95
   }
 }
