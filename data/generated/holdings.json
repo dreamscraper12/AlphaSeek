@@ -2,25 +2,25 @@
   {
     "instrument_id": "NYSE:TSM",
     "type": "equity",
-    "weight": 0.4430788577464765,
+    "weight": 0.4511855335188211,
     "average_cost": 595.71616,
-    "price": 497.838133,
-    "price_as_of": "2026-12-15",
-    "return": -0.1643031255019169,
-    "unrealised_pnl": -587.268162,
-    "contribution": -0.1690656976369264,
+    "price": 520.870804377,
+    "price_as_of": "2026-12-16",
+    "return": -0.12563929040132132,
+    "unrealised_pnl": -449.072133738,
+    "contribution": -0.1482983058821969,
     "note_slug": null
   },
   {
     "instrument_id": "NASDAQ:NVDA",
     "type": "equity",
-    "weight": 0.28031773326918424,
+    "weight": 0.278055160170622,
     "average_cost": 193.284168,
-    "price": 188.977002,
-    "price_as_of": "2026-12-15",
-    "return": -0.022284111754047025,
-    "unrealised_pnl": -43.07166,
-    "contribution": -0.006288853500612006,
+    "price": 192.600344,
+    "price_as_of": "2026-12-16",
+    "return": -0.003537920395011349,
+    "unrealised_pnl": -6.83824,
+    "contribution": -0.0007897671242409449,
     "note_slug": null
   }
 ]
