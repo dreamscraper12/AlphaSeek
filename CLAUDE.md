@@ -228,7 +228,7 @@ Use instead: "my fair value estimate", "I bought", "I own", "I sold", "what woul
 ## 13. Pages
 
 - `/` Home: one plain sentence with the headline result, the equity curve (portfolio vs shadow benchmark), a compact holdings list, and the latest trades and notes.
-- `/portfolio`: holdings (instrument, type, units, average cost, price, value, weight, unrealised P&L, return, link to note), with total rows for holdings, cash and the whole portfolio. Options also show underlying, strike, expiry and days to expiry. Cash by currency. Closed positions with realised P&L and a link to the exit post-mortem.
+- `/portfolio`: holdings (instrument, type, units, average cost, price, value, weight, unrealised P&L, return, link to note), with total rows for holdings, cash and the whole portfolio. Options also show underlying, strike, expiry and days to expiry. Cash by currency. Closed positions with opened and closed dates, units, average cost and exit price, realised P&L and return, a link to the exit post-mortem, and a realised P&L total.
 - `/performance`: returns table vs benchmark, drawdown chart, metrics, attribution, and a short methodology summary linking to `/method`.
 - `/research` and `/research/[slug]`: notes, newest first, filterable by status. Posts are listed alongside company notes and labelled "Post".
 - `/journal`: every trade, newest first, generated from `trades.json` and linked to notes.

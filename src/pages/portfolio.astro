@@ -1,7 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HoldingsTable from '../components/HoldingsTable.astro';
-import { formatCurrency, formatSignedCurrency } from '../lib/format';
+import {
+  formatCurrency,
+  formatDate,
+  formatQuantity,
+  formatSignedCurrency,
+  formatSignedPercent,
+} from '../lib/format';
 import { getHoldings, getClosedPositions, getStatus } from '../lib/data';
 import { url } from '../lib/url';
 
@@ -9,6 +15,10 @@ const holdings = getHoldings();
 const closed = getClosedPositions();
 const status = getStatus();
 const cashEntries = Object.entries(status.cash_by_currency);
+const closedTotal = status.totals?.closed_realised_pnl;
+const DASH = '—';
+const signClass = (value: number | null | undefined) =>
+  value == null ? undefined : value < 0 ? 'loss' : 'gain';
 ---
 
 <BaseLayout title="Portfolio holdings">
@@ -53,12 +63,17 @@ const cashEntries = Object.entries(status.cash_by_currency);
   <h2>Closed positions</h2>
   <p class="note">Closed and losing positions stay here permanently.</p>
   <div class="table-scroll">
-    <table class="data-table">
+    <table class:list={['data-table', closed.length > 0 && closedTotal != null && 'has-totals']}>
       <thead>
         <tr>
           <th scope="col">Instrument</th>
-          <th scope="col">Type</th>
+          <th scope="col">Opened</th>
+          <th scope="col">Closed</th>
+          <th scope="col">Units</th>
+          <th scope="col">Avg cost (A$)</th>
+          <th scope="col">Avg exit (A$)</th>
           <th scope="col">Realised P&L (A$)</th>
+          <th scope="col">Return (%)</th>
         </tr>
       </thead>
       <tbody>
@@ -71,10 +86,18 @@ const cashEntries = Object.entries(status.cash_by_currency);
                 ) : (
                   c.instrument_id
                 )}
+                <span class="type">{c.type}</span>
               </td>
-              <td class="type">{c.type}</td>
-              <td class:list={['numeric', c.realised_pnl < 0 ? 'loss' : 'gain']}>
+              <td class="numeric">{c.opened ? formatDate(c.opened) : DASH}</td>
+              <td class="numeric">{c.closed ? formatDate(c.closed) : DASH}</td>
+              <td class="numeric">{c.quantity == null ? DASH : formatQuantity(c.quantity)}</td>
+              <td class="numeric">{c.average_cost == null ? DASH : formatCurrency(c.average_cost, 'AUD')}</td>
+              <td class="numeric">{c.average_exit == null ? DASH : formatCurrency(c.average_exit, 'AUD')}</td>
+              <td class:list={['numeric', signClass(c.realised_pnl)]}>
                 {formatSignedCurrency(c.realised_pnl, 'AUD')}
+              </td>
+              <td class:list={['numeric', signClass(c.return)]}>
+                {c.return == null ? DASH : formatSignedPercent(c.return)}
               </td>
             </tr>
           ))
@@ -82,13 +105,25 @@ const cashEntries = Object.entries(status.cash_by_currency);
         {
           closed.length === 0 && (
             <tr>
-              <td class="empty" colspan="3">
+              <td class="empty" colspan="8">
                 No closed positions yet.
               </td>
             </tr>
           )
         }
       </tbody>
+      {
+        closed.length > 0 && closedTotal != null && (
+          <tfoot>
+            <tr class="grand">
+              <th scope="row">Total realised</th>
+              <td colspan="5" />
+              <td class:list={['numeric', signClass(closedTotal)]}>{formatSignedCurrency(closedTotal, 'AUD')}</td>
+              <td />
+            </tr>
+          </tfoot>
+        )
+      }
     </table>
   </div>
 </BaseLayout>
@@ -100,8 +135,30 @@ const cashEntries = Object.entries(status.cash_by_currency);
   }
 
   .type {
+    display: block;
     color: var(--muted);
     font-size: var(--text-sm);
+  }
+
+  /* Matches the open positions table: figures on the name's line, a firm
+     rule above the bold total. */
+  tbody td {
+    vertical-align: baseline;
+  }
+
+  .has-totals tbody tr:last-child > td {
+    border-bottom-color: var(--ink);
+  }
+
+  tfoot th {
+    text-align: left;
+    color: var(--ink);
+    font-size: inherit;
+  }
+
+  tfoot tr.grand > * {
+    font-weight: 600;
+    border-bottom: none;
   }
 
   .narrow {

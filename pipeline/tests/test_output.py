@@ -73,6 +73,7 @@ def test_status_json_reflects_only_the_latest_day():
             "holdings_weight": 1500 / 11650,
             "holdings_unrealised_pnl": None,
             "holdings_return": None,
+            "closed_realised_pnl": 0.0,
             "cash_value": 10000.0,
             "cash_weight": 10000 / 11650,
             "nav": 11650.0,
@@ -108,6 +109,7 @@ def test_status_json_totals_sum_holdings_and_reconcile_to_nav():
         "holdings_weight": pytest.approx(1600 / 11650),
         "holdings_unrealised_pnl": 300.0,
         "holdings_return": None,  # a written option is in the book
+        "closed_realised_pnl": 0.0,
         "cash_value": 10050.0,
         "cash_weight": pytest.approx(10050 / 11650),
         "nav": 11650.0,
@@ -299,14 +301,48 @@ def test_holdings_json_unrealised_pnl_for_a_short_option_gains_as_its_value_fall
 
 def test_closed_positions_json_only_includes_fully_closed_instruments():
     ledger = _ledger([_trade()])
+    # Bought 10 at A$100, sold 10 at A$150: A$1,000 cost, A$1,500 proceeds,
+    # +A$500 realised, +50.0%.
     cost_basis = {
-        "TEST:AAA": CostBasis(quantity=Decimal("0"), realised_pnl_aud=Decimal("500")),
+        "TEST:AAA": CostBasis(
+            quantity=Decimal("0"), realised_pnl_aud=Decimal("500"),
+            closed_quantity=Decimal("10"), closed_cost_aud=Decimal("1000"),
+            closed_proceeds_aud=Decimal("1500"),
+            first_traded_on=date(2026, 1, 5), last_closed_on=date(2026, 2, 3),
+        ),
         "TEST:BBB": CostBasis(quantity=Decimal("5"), realised_pnl_aud=Decimal("0")),  # still open
     }
     rows = closed_positions_json(ledger, cost_basis)
     assert rows == [
-        {"instrument_id": "TEST:AAA", "type": "equity", "realised_pnl": 500.0, "note_slug": "why-i-own-aaa"}
+        {
+            "instrument_id": "TEST:AAA",
+            "type": "equity",
+            "opened": "2026-01-05",
+            "closed": "2026-02-03",
+            "quantity": 10.0,
+            "average_cost": 100.0,
+            "average_exit": 150.0,
+            "realised_pnl": 500.0,
+            "return": 0.5,
+            "note_slug": "why-i-own-aaa",
+        }
     ]
+
+
+def test_closed_positions_json_leaves_return_null_for_a_written_option():
+    ledger = _ledger([_trade()])
+    # Wrote 1 contract for A$200, bought it back for A$50: +A$150 realised.
+    cost_basis = {
+        "TEST:AAA": CostBasis(
+            quantity=Decimal("0"), realised_pnl_aud=Decimal("150"),
+            closed_quantity=Decimal("1"), closed_cost_aud=Decimal("200"),
+            closed_proceeds_aud=Decimal("50"), closed_any_short=True,
+            first_traded_on=date(2026, 1, 5), last_closed_on=date(2026, 2, 3),
+        ),
+    }
+    row = closed_positions_json(ledger, cost_basis)[0]
+    assert row["realised_pnl"] == 150.0
+    assert row["return"] is None
 
 
 def test_attribution_json_matches_the_contribution_rows():
