@@ -20,7 +20,9 @@ I review every position after each earnings report against the conditions in its
 
 ## Performance methodology
 
-**Starting point.** The portfolio opened on 23 Oct 2026. Committed capital is A$10,000, deposited as positions are taken. The benchmark receives the same deposits on the same days, so both are measured on identical cash flows.
+**Starting point.** The portfolio opened on 23 Oct 2026 with A$10,000 in cash. Any money added later is recorded as a deposit on the day it arrives, and the benchmark receives the same deposits on the same days, so both are measured on identical cash flows.
+
+**Restatement, 18 Dec 2026.** At first I recorded only the cash I had used, about A$3,700, and logged later purchases as new deposits. That didn't match the plan of a A$10,000 portfolio, so I restated the ledger to start with A$10,000 in cash and pay every later purchase from it. No trades changed. Returns changed: on 17 Dec, the return since inception was −3.3% before the restatement and about +2.4% after, mostly because the early loss on TSM is now measured against A$10,000 rather than A$3,700. Each change is listed in the ledger's corrections file.
 
 **Value.** Each business day, the portfolio is worth the market value of every holding plus cash in every currency, converted to Australian dollars.
 
