@@ -26,7 +26,7 @@ from portfolio.metrics import (
     period_returns,
     returns_from_index,
 )
-from portfolio.valuation import InstrumentValuation
+from portfolio.valuation import DailyValuation, InstrumentValuation
 
 
 def nav_daily_json(series: list[NavPoint]) -> list[dict]:
@@ -94,13 +94,21 @@ def metrics_json(portfolio_series: list[IndexPoint], benchmark_series: list[Inde
     return {"portfolio": portfolio, "benchmark": benchmark}
 
 
-def status_json(series: list[NavPoint], inception_deposit_aud: Decimal | None = None) -> dict:
+def status_json(
+    series: list[NavPoint],
+    inception_deposit_aud: Decimal | None = None,
+    cost_basis: dict[str, CostBasis] | None = None,
+) -> dict:
     """Reflects the latest valuation only — a current-state snapshot, not a
     historical log of every warning ever raised. Cash by currency and the
     inception deposit live here rather than in files of their own, since
     they're the same kind of "as of the last valuation" fact as everything
     else in this file. The deposit is here so the site's headline sentence
-    reads it from the ledger instead of hardcoding a figure (ground rule 1)."""
+    reads it from the ledger instead of hardcoding a figure (ground rule 1).
+
+    `totals` carries the footer of the open positions table on /portfolio:
+    holdings, cash and the whole portfolio in AUD, so the page shows sums
+    computed here in Decimal rather than adding floats itself."""
     deposit = _optional_float(inception_deposit_aud)
     if not series:
         return {
@@ -110,6 +118,7 @@ def status_json(series: list[NavPoint], inception_deposit_aud: Decimal | None = 
             "stale_prices": [],
             "warnings": [],
             "cash_by_currency": {},
+            "totals": None,
         }
     latest = series[-1]
     stale_prices = sorted(
@@ -122,7 +131,35 @@ def status_json(series: list[NavPoint], inception_deposit_aud: Decimal | None = 
         "stale_prices": stale_prices,
         "warnings": latest.valuation.warnings,
         "cash_by_currency": {k: float(v) for k, v in latest.valuation.cash_by_currency.items()},
+        "totals": _totals_json(latest.valuation, cost_basis or {}),
     }
+
+
+def _totals_json(valuation: DailyValuation, cost_basis: dict[str, CostBasis]) -> dict:
+    holdings_value = sum((p.market_value_aud for p in valuation.positions), Decimal(0))
+    pnls = [_unrealised_pnl(p, cost_basis.get(p.instrument_id, CostBasis())) for p in valuation.positions]
+    nav = valuation.nav_aud
+    return {
+        "holdings_value": float(holdings_value),
+        "holdings_weight": float(holdings_value / nav) if nav else None,
+        # Only a sum when every open position has one, so a partial total
+        # never passes for the whole.
+        "holdings_unrealised_pnl": float(sum(pnls, Decimal(0)))
+        if pnls and all(x is not None for x in pnls)
+        else None,
+        "cash_value": float(valuation.cash_aud),
+        "cash_weight": float(valuation.cash_aud / nav) if nav else None,
+        "nav": float(nav),
+    }
+
+
+def _unrealised_pnl(p: InstrumentValuation, basis: CostBasis) -> Decimal | None:
+    # Market value less cost basis, both in AUD, so it includes FX moves just
+    # as `return` does. Signed quantity keeps it right for short options:
+    # average cost there is premium received.
+    if not basis.average_cost_aud:
+        return None
+    return p.market_value_aud - basis.average_cost_aud * p.quantity
 
 
 def trades_json(ledger: Ledger) -> list[dict]:
@@ -162,7 +199,9 @@ def holdings_json(
     figure is in AUD: `price` here is the per-unit AUD value implied by
     that day's market value, not the local-currency price shown elsewhere,
     so it lines up directly with `average_cost` for a simple return
-    calculation, without a separate currency field."""
+    calculation, without a separate currency field. `market_value` is the
+    position's AUD value (quantity x price, signed, so a written option is
+    negative)."""
     instruments_by_id = {i.instrument_id: i for i in ledger.instruments}
     rows = []
     for p in positions:
@@ -172,6 +211,8 @@ def holdings_json(
             {
                 "instrument_id": p.instrument_id,
                 "type": instruments_by_id[p.instrument_id].type,
+                "quantity": float(p.quantity),
+                "market_value": float(p.market_value_aud),
                 "weight": float(p.market_value_aud / latest_valuation_nav_aud),
                 "average_cost": _optional_float(basis.average_cost_aud),
                 "price": float(price_aud),
@@ -179,12 +220,7 @@ def holdings_json(
                 "return": _optional_float(price_aud / basis.average_cost_aud - 1)
                 if basis.average_cost_aud
                 else None,
-                # Market value less cost basis, both in AUD, so it includes FX
-                # moves just as `return` does. Signed quantity keeps it right
-                # for short options: average cost there is premium received.
-                "unrealised_pnl": _optional_float(p.market_value_aud - basis.average_cost_aud * p.quantity)
-                if basis.average_cost_aud
-                else None,
+                "unrealised_pnl": _optional_float(_unrealised_pnl(p, basis)),
                 "contribution": float(cumulative_contribution(attribution_rows, p.instrument_id)),
                 "note_slug": _latest_note_slug(ledger, p.instrument_id),
             }

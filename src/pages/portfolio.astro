@@ -15,7 +15,7 @@ const cashEntries = Object.entries(status.cash_by_currency);
   <h1>Portfolio</h1>
 
   <h2>Open positions</h2>
-  <HoldingsTable holdings={holdings} />
+  <HoldingsTable holdings={holdings} totals={status.totals} />
   {
     status.stale_prices.length > 0 && (
       <p class="note">
