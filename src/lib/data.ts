@@ -102,6 +102,7 @@ export interface Totals {
   holdings_value: number;
   holdings_weight: number | null;
   holdings_unrealised_pnl: number | null;
+  holdings_return?: number | null;
   cash_value: number;
   cash_weight: number | null;
   nav: number;

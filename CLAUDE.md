@@ -228,7 +228,7 @@ Use instead: "my fair value estimate", "I bought", "I own", "I sold", "what woul
 ## 13. Pages
 
 - `/` Home: one plain sentence with the headline result, the equity curve (portfolio vs shadow benchmark), a compact holdings list, and the latest trades and notes.
-- `/portfolio`: holdings (instrument, type, weight, average cost, price, return, contribution, link to note). Options also show underlying, strike, expiry and days to expiry. Cash by currency. Closed positions with realised P&L and a link to the exit post-mortem.
+- `/portfolio`: holdings (instrument, type, units, average cost, price, value, weight, unrealised P&L, return, link to note), with total rows for holdings, cash and the whole portfolio. Options also show underlying, strike, expiry and days to expiry. Cash by currency. Closed positions with realised P&L and a link to the exit post-mortem.
 - `/performance`: returns table vs benchmark, drawdown chart, metrics, attribution, and a short methodology summary linking to `/method`.
 - `/research` and `/research/[slug]`: notes, newest first, filterable by status. Posts are listed alongside company notes and labelled "Post".
 - `/journal`: every trade, newest first, generated from `trades.json` and linked to notes.
@@ -444,3 +444,4 @@ Append rows; never delete.
 | 2026-09-26 | "risk-free" removed from the content lint | Owner's call. "Risk-free rate" is a standard input to the WACC and CAPM figures every DCF note reports, so the ban blocked ordinary valuation language. The remaining phrases still catch promissory copy such as "guaranteed" and "can't lose" |
 | 2026-09-26 | Research notes gain a second type, `post` | Owner's call, for writing that isn't about a single holding, starting with the first outlook post. Kept in `/research` rather than a separate Letters section so the nav stays as it is; revisit if posts come to outnumber company notes. Company notes are unchanged and remain the default |
 | 2026-09-26 | MDX integration added | Section 14 specifies MDX notes, but `@astrojs/mdx` had never been installed, so no note could have rendered. Found while publishing the first post |
+| 2026-12-18 | Contribution dropped from the `/portfolio` holdings table | Owner's call. The table gained units, value and total rows, and per-holding contribution already appears, with closed positions included, in the attribution table on `/performance`. `holdings.json` still carries it |

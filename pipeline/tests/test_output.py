@@ -72,6 +72,7 @@ def test_status_json_reflects_only_the_latest_day():
             "holdings_value": 1500.0,
             "holdings_weight": 1500 / 11650,
             "holdings_unrealised_pnl": None,
+            "holdings_return": None,
             "cash_value": 10000.0,
             "cash_weight": 10000 / 11650,
             "nav": 11650.0,
@@ -106,10 +107,38 @@ def test_status_json_totals_sum_holdings_and_reconcile_to_nav():
         "holdings_value": 1600.0,
         "holdings_weight": pytest.approx(1600 / 11650),
         "holdings_unrealised_pnl": 300.0,
+        "holdings_return": None,  # a written option is in the book
         "cash_value": 10050.0,
         "cash_weight": pytest.approx(10050 / 11650),
         "nav": 11650.0,
     }
+
+
+def test_status_json_holdings_return_is_pnl_over_cost_for_a_long_book():
+    # TEST:AAA cost A$1,500, now A$1,650 (+A$150). TEST:BBB cost A$1,000
+    # (20 x A$50), now A$900 (-A$100). Total +A$50 on A$2,500 cost = +2.0%.
+    aaa = InstrumentValuation(
+        instrument_id="TEST:AAA", quantity=Decimal("10"), price=Decimal("110"), currency="USD",
+        price_as_of=date(2026, 1, 6), stale_business_days=0,
+        market_value_local=Decimal("1100"), market_value_aud=Decimal("1650"),
+    )
+    bbb = InstrumentValuation(
+        instrument_id="TEST:BBB", quantity=Decimal("20"), price=Decimal("45"), currency="AUD",
+        price_as_of=date(2026, 1, 6), stale_business_days=0,
+        market_value_local=Decimal("900"), market_value_aud=Decimal("900"),
+    )
+    valuation = DailyValuation(
+        date=date(2026, 1, 6), nav_aud=Decimal("10000"), positions=[aaa, bbb],
+        cash_by_currency={"AUD": Decimal("7450")}, cash_aud=Decimal("7450"), warnings=[],
+    )
+    series = [NavPoint(date=date(2026, 1, 6), nav_aud=Decimal("10000"), index=Decimal("10000"), valuation=valuation)]
+    cost_basis = {
+        "TEST:AAA": CostBasis(quantity=Decimal("10"), average_cost_aud=Decimal("150")),
+        "TEST:BBB": CostBasis(quantity=Decimal("20"), average_cost_aud=Decimal("50")),
+    }
+    totals = status_json(series, Decimal("10000"), cost_basis)["totals"]
+    assert totals["holdings_unrealised_pnl"] == 50.0
+    assert totals["holdings_return"] == pytest.approx(0.02)
 
 
 def test_status_json_empty_series():
