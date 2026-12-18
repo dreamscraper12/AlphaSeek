@@ -7,5 +7,13 @@
   "cash_by_currency": {
     "USD": 1073.7485,
     "AUD": 197.95
+  },
+  "totals": {
+    "holdings_value": 5465.6903892134,
+    "holdings_weight": 0.7455739271636114,
+    "holdings_unrealised_pnl": -41.4482507866,
+    "cash_value": 1865.15929595,
+    "cash_weight": 0.25442607283638863,
+    "nav": 7330.8496851634
   }
 }
