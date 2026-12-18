@@ -107,7 +107,8 @@ def status_json(
     reads it from the ledger instead of hardcoding a figure (ground rule 1).
 
     `totals` carries the footer of the open positions table on /portfolio:
-    holdings, cash and the whole portfolio in AUD, so the page shows sums
+    holdings (value, weight, unrealised P&L and return on cost), cash and
+    the whole portfolio in AUD, so the page shows sums
     computed here in Decimal rather than adding floats itself."""
     deposit = _optional_float(inception_deposit_aud)
     if not series:
@@ -138,14 +139,26 @@ def status_json(
 def _totals_json(valuation: DailyValuation, cost_basis: dict[str, CostBasis]) -> dict:
     holdings_value = sum((p.market_value_aud for p in valuation.positions), Decimal(0))
     pnls = [_unrealised_pnl(p, cost_basis.get(p.instrument_id, CostBasis())) for p in valuation.positions]
+    # Only a sum when every open position has one, so a partial total never
+    # passes for the whole.
+    pnl_total = sum(pnls, Decimal(0)) if pnls and all(x is not None for x in pnls) else None
+    # The return on what the open positions cost: total P&L over total cost.
+    # Only for an all-long book: a written option's "cost" is premium
+    # received, and netting it against purchases gives a ratio that means
+    # nothing.
+    cost_total = sum(
+        (cost_basis[p.instrument_id].average_cost_aud * p.quantity for p in valuation.positions
+         if p.instrument_id in cost_basis),
+        Decimal(0),
+    )
+    all_long = all(p.quantity > 0 for p in valuation.positions)
     nav = valuation.nav_aud
     return {
         "holdings_value": float(holdings_value),
         "holdings_weight": float(holdings_value / nav) if nav else None,
-        # Only a sum when every open position has one, so a partial total
-        # never passes for the whole.
-        "holdings_unrealised_pnl": float(sum(pnls, Decimal(0)))
-        if pnls and all(x is not None for x in pnls)
+        "holdings_unrealised_pnl": _optional_float(pnl_total),
+        "holdings_return": float(pnl_total / cost_total)
+        if pnl_total is not None and all_long and cost_total > 0
         else None,
         "cash_value": float(valuation.cash_aud),
         "cash_weight": float(valuation.cash_aud / nav) if nav else None,

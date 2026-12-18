@@ -19,7 +19,7 @@ interface Props {
 }
 
 const { holdings, compact = false, totals = null } = Astro.props;
-const columnCount = compact ? 3 : 9;
+const columnCount = compact ? 3 : 8;
 const DASH = '—';
 
 function signClass(value: number | null | undefined) {
@@ -39,7 +39,6 @@ function signClass(value: number | null | undefined) {
         <th scope="col">Weight (%)</th>
         {!compact && <th scope="col">Unrealised P&amp;L (A$)</th>}
         <th scope="col">Return (%)</th>
-        {!compact && <th scope="col">Contribution (%)</th>}
       </tr>
     </thead>
     <tbody>
@@ -67,9 +66,6 @@ function signClass(value: number | null | undefined) {
               </td>
             )}
             <td class:list={['numeric', signClass(h.return)]}>{formatSignedPercent(h.return)}</td>
-            {!compact && (
-              <td class:list={['numeric', signClass(h.contribution)]}>{formatSignedPercent(h.contribution)}</td>
-            )}
           </tr>
         ))
       }
@@ -96,20 +92,22 @@ function signClass(value: number | null | undefined) {
                 ? DASH
                 : formatSignedCurrency(totals.holdings_unrealised_pnl, 'AUD')}
             </td>
-            <td colspan="2" />
+            <td class:list={['numeric', signClass(totals.holdings_return)]}>
+              {totals.holdings_return == null ? DASH : formatSignedPercent(totals.holdings_return)}
+            </td>
           </tr>
           <tr>
             <th scope="row">Cash</th>
             <td colspan="3" />
             <td class="numeric">{formatCurrency(totals.cash_value, 'AUD')}</td>
             <td class="numeric">{totals.cash_weight == null ? DASH : formatPercent(totals.cash_weight)}</td>
-            <td colspan="3" />
+            <td colspan="2" />
           </tr>
           <tr class="grand">
             <th scope="row">Portfolio</th>
             <td colspan="3" />
             <td class="numeric">{formatCurrency(totals.nav, 'AUD')}</td>
-            <td colspan="4" />
+            <td colspan="3" />
           </tr>
         </tfoot>
       )
@@ -145,6 +143,12 @@ function signClass(value: number | null | undefined) {
      body row, since with collapsed borders it would otherwise compete with
      that row's own bottom rule. */
   .has-totals tbody tr:last-child > td {
+    border-bottom-color: var(--ink);
+  }
+
+  /* The portfolio line closes the table: a firm rule above it (set on the
+     cash row, for the same collapsed-border reason) and bold figures. */
+  tfoot tr:has(+ tr.grand) > * {
     border-bottom-color: var(--ink);
   }
 
