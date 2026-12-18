@@ -4,13 +4,13 @@
     "type": "equity",
     "quantity": 6.0,
     "market_value": 3326.5355992134,
-    "weight": 0.4537721740422309,
+    "weight": 0.32488968143285535,
     "average_cost": 595.9534933333333,
     "price": 554.4225998689,
     "price_as_of": "2026-12-17",
     "return": -0.06968814501302696,
     "unrealised_pnl": -249.1853607866,
-    "contribution": -0.11923527408560092,
+    "contribution": -0.02163034972220917,
     "note_slug": null
   },
   {
@@ -18,13 +18,13 @@
     "type": "equity",
     "quantity": 10.0,
     "market_value": 2139.15479,
-    "weight": 0.29180175312138046,
+    "weight": 0.2089228560857744,
     "average_cost": 193.437228,
     "price": 213.915479,
     "price_as_of": "2026-12-17",
     "return": 0.10586509748785275,
     "unrealised_pnl": 204.78251,
-    "contribution": 0.029982676753031835,
+    "contribution": 0.021074102354219457,
     "note_slug": null
   }
 ]
