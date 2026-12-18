@@ -134,3 +134,32 @@ def test_closing_a_written_option_is_marked_short():
     basis = compute_cost_basis(ledger, date(2026, 1, 6), _FixedFxSource())[SHORT_CALL.instrument_id]
     assert basis.closed_any_short is True
     assert basis.realised_pnl_aud == Decimal("150")  # (2 - 0.5) x 100 multiplier
+
+
+def test_fees_go_into_average_cost_and_come_off_proceeds():
+    # Buy 10 at US$100 with a US$10 fee, FX 1.5: cost A$1,515, A$151.50 a unit.
+    # Sell 10 at US$120 with a A$12 fee: proceeds A$1,800 - A$12 = A$1,788.
+    # Realised: A$1,788 - A$1,515 = +A$273.
+    ledger = _ledger([
+        _trade(trade_id="T1", executed_at="2026-01-05T10:00:00+11:00", side="BUY",
+               quantity=Decimal("10"), price=Decimal("100"), fees=Decimal("10"), fees_currency="USD"),
+        _trade(trade_id="T2", executed_at="2026-01-06T10:00:00+11:00", side="SELL",
+               quantity=Decimal("10"), price=Decimal("120"), fees=Decimal("12"), fees_currency="AUD"),
+    ])
+    basis = compute_cost_basis(ledger, date(2026, 1, 6), _FixedFxSource(Decimal("1.5")))["TEST:AAA"]
+    assert basis.closed_cost_aud == Decimal("1515")
+    assert basis.closed_proceeds_aud == Decimal("1788")
+    assert basis.realised_pnl_aud == Decimal("273")
+
+
+def test_fees_reduce_premium_on_a_written_option():
+    # Write 1 contract at US$2 (A$200 premium) with a US$1 fee: A$199 received.
+    # Buy it back at US$0.50 (A$50) with a US$1 fee: A$51 paid. Realised +A$148.
+    ledger = _ledger([
+        _trade(trade_id="T1", instrument_id=SHORT_CALL.instrument_id, side="SELL",
+               quantity=Decimal("1"), price=Decimal("2"), fees=Decimal("1")),
+        _trade(trade_id="T2", instrument_id=SHORT_CALL.instrument_id, side="BUY",
+               quantity=Decimal("1"), price=Decimal("0.5"), fees=Decimal("1")),
+    ])
+    basis = compute_cost_basis(ledger, date(2026, 1, 6), _FixedFxSource())[SHORT_CALL.instrument_id]
+    assert basis.realised_pnl_aud == Decimal("148")
