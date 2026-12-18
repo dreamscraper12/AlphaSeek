@@ -160,6 +160,11 @@ def _totals_json(valuation: DailyValuation, cost_basis: dict[str, CostBasis]) ->
         "holdings_return": float(pnl_total / cost_total)
         if pnl_total is not None and all_long and cost_total > 0
         else None,
+        # Realised P&L of every fully closed position: the closed positions
+        # table's total row.
+        "closed_realised_pnl": float(
+            sum((b.realised_pnl_aud for b in cost_basis.values() if b.quantity == 0), Decimal(0))
+        ),
         "cash_value": float(valuation.cash_aud),
         "cash_weight": float(valuation.cash_aud / nav) if nav else None,
         "nav": float(nav),
@@ -244,18 +249,36 @@ def holdings_json(
 def closed_positions_json(ledger: Ledger, cost_basis: dict[str, CostBasis]) -> list[dict]:
     """Instruments that were traded but are fully closed as of the build's
     valuation date (CLAUDE.md section 13: closed positions stay on the site
-    permanently, with realised P&L)."""
+    permanently, with realised P&L), most recently closed first.
+
+    Every figure is in AUD and covers all of the instrument's round trips:
+    `quantity` is the units closed, `average_cost` and `average_exit` are per
+    unit, and `return` is realised P&L over cost. A written option's "cost"
+    is premium received, so its return is left null rather than give a
+    ratio that reads like a long position's."""
     instruments_by_id = {i.instrument_id: i for i in ledger.instruments}
-    return [
-        {
-            "instrument_id": instrument_id,
-            "type": instruments_by_id[instrument_id].type,
-            "realised_pnl": float(basis.realised_pnl_aud),
-            "note_slug": _latest_note_slug(ledger, instrument_id),
-        }
-        for instrument_id, basis in cost_basis.items()
-        if basis.quantity == 0
-    ]
+    rows = []
+    for instrument_id, basis in cost_basis.items():
+        if basis.quantity != 0:
+            continue
+        closed = basis.closed_quantity
+        rows.append(
+            {
+                "instrument_id": instrument_id,
+                "type": instruments_by_id[instrument_id].type,
+                "opened": basis.first_traded_on.isoformat() if basis.first_traded_on else None,
+                "closed": basis.last_closed_on.isoformat() if basis.last_closed_on else None,
+                "quantity": float(closed),
+                "average_cost": float(basis.closed_cost_aud / closed) if closed else None,
+                "average_exit": float(basis.closed_proceeds_aud / closed) if closed else None,
+                "realised_pnl": float(basis.realised_pnl_aud),
+                "return": float(basis.realised_pnl_aud / basis.closed_cost_aud)
+                if basis.closed_cost_aud > 0 and not basis.closed_any_short
+                else None,
+                "note_slug": _latest_note_slug(ledger, instrument_id),
+            }
+        )
+    return sorted(rows, key=lambda r: r["closed"] or "", reverse=True)
 
 
 def attribution_json(rows: list[Contribution]) -> list[dict]:

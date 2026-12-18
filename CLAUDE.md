@@ -184,7 +184,7 @@ Options are the hardest part to price. Free sources rarely provide historical op
 - **Shadow benchmark:** apply the owner's external flows to IVV, each invested at the IVV close on its date (the inception deposit at the prior close). Dollar charts compare NAV with the shadow benchmark; percentage tables compare TWR with TWR. With no flows after inception, the two are identical.
 - **Metrics** (`metrics.json`, for both portfolio and benchmark): 1M, 3M, YTD, 1Y and since-inception returns; annualised return only once there's at least a year of history; max drawdown with peak and trough dates; current drawdown; annualised volatility (daily returns, √252); beta and correlation to the benchmark after at least 60 observations; excess return.
 - **Attribution:** daily contribution of position i = `(MV_i,D − MV_i,D−1 − net purchases_i,D + income_i,D) / NAV_{D−1}`, in AUD, so FX is included. FX on cash is its own line. Cumulative contribution is the sum; show the compounding residual against TWR.
-- **Position P&L:** realised and unrealised, in AUD, average cost for display. Reported performance doesn't depend on the cost method.
+- **Position P&L:** realised and unrealised, in AUD, average cost for display, net of brokerage fees. Reported performance doesn't depend on the cost method.
 
 Any change to this section needs owner approval and a row in the decision log. Never silently restate history.
 
@@ -228,7 +228,7 @@ Use instead: "my fair value estimate", "I bought", "I own", "I sold", "what woul
 ## 13. Pages
 
 - `/` Home: one plain sentence with the headline result, the equity curve (portfolio vs shadow benchmark), a compact holdings list, and the latest trades and notes.
-- `/portfolio`: holdings (instrument, type, units, average cost, price, value, weight, unrealised P&L, return, link to note), with total rows for holdings, cash and the whole portfolio. Options also show underlying, strike, expiry and days to expiry. Cash by currency. Closed positions with realised P&L and a link to the exit post-mortem.
+- `/portfolio`: holdings (instrument, type, units, average cost, price, value, weight, unrealised P&L, return, link to note), with total rows for holdings, cash and the whole portfolio. Options also show underlying, strike, expiry and days to expiry. Cash by currency. Closed positions with opened and closed dates, units, average cost and exit price, realised P&L and return, a link to the exit post-mortem, and a realised P&L total.
 - `/performance`: returns table vs benchmark, drawdown chart, metrics, attribution, and a short methodology summary linking to `/method`.
 - `/research` and `/research/[slug]`: notes, newest first, filterable by status. Posts are listed alongside company notes and labelled "Post".
 - `/journal`: every trade, newest first, generated from `trades.json` and linked to notes.
@@ -445,3 +445,4 @@ Append rows; never delete.
 | 2026-09-26 | Research notes gain a second type, `post` | Owner's call, for writing that isn't about a single holding, starting with the first outlook post. Kept in `/research` rather than a separate Letters section so the nav stays as it is; revisit if posts come to outnumber company notes. Company notes are unchanged and remain the default |
 | 2026-09-26 | MDX integration added | Section 14 specifies MDX notes, but `@astrojs/mdx` had never been installed, so no note could have rendered. Found while publishing the first post |
 | 2026-12-18 | Contribution dropped from the `/portfolio` holdings table | Owner's call. The table gained units, value and total rows, and per-holding contribution already appears, with closed positions included, in the attribution table on `/performance`. `holdings.json` still carries it |
+| 2026-12-18 | Position P&L includes brokerage fees | Owner's call. Average cost and realised and unrealised P&L were price-only, so a closed position's gain overstated what was kept (NASDAQ:ANT by its A$7.51 sale fee). Fees now go into average cost on a buy and come off proceeds on a sale, converted to AUD at the trade date. Changes P&L figures already published; TWR, NAV and attribution are unaffected, since they already reflected fees through cash |

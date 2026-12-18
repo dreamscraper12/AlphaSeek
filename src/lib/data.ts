@@ -44,6 +44,14 @@ export interface Trade {
 export interface ClosedPosition {
   instrument_id: string;
   type: 'equity' | 'etf' | 'option' | 'crypto';
+  // Optional until the first valuation that writes them; the table shows a
+  // dash rather than a figure the pipeline didn't produce. All AUD.
+  opened?: string | null;
+  closed?: string | null;
+  quantity?: number;
+  average_cost?: number | null;
+  average_exit?: number | null;
+  return?: number | null;
   realised_pnl: number;
   note_slug: string | null;
 }
@@ -103,6 +111,7 @@ export interface Totals {
   holdings_weight: number | null;
   holdings_unrealised_pnl: number | null;
   holdings_return?: number | null;
+  closed_realised_pnl?: number;
   cash_value: number;
   cash_weight: number | null;
   nav: number;
