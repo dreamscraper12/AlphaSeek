@@ -93,7 +93,6 @@ def _run_build(ledger_dir: Path, cache_dir: Path, generated_dir: Path, benchmark
 
     deposit = inception_deposit_aud(ledger, fx_source)
     output.write_json(generated_dir / "nav_daily.json", output.nav_daily_json(nav_series))
-    output.write_json(generated_dir / "status.json", output.status_json(nav_series, deposit))
 
     flows = external_flows_by_date(ledger, fx_source)
     shadow_series = shadow_benchmark_series(flows, benchmark_series, inception_date=start)
@@ -108,6 +107,7 @@ def _run_build(ledger_dir: Path, cache_dir: Path, generated_dir: Path, benchmark
     output.write_json(generated_dir / "attribution.json", output.attribution_json(attribution_rows))
 
     cost_basis = compute_cost_basis(ledger, as_of, fx_source)
+    output.write_json(generated_dir / "status.json", output.status_json(nav_series, deposit, cost_basis))
     latest = nav_series[-1]
     output.write_json(
         generated_dir / "holdings.json",

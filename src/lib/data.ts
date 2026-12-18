@@ -16,6 +16,10 @@ export interface NavPoint {
 export interface Holding {
   instrument_id: string;
   type: 'equity' | 'etf' | 'option' | 'crypto';
+  // Optional until the first valuation that writes them; the table shows a
+  // dash rather than a figure the pipeline didn't produce.
+  quantity?: number;
+  market_value?: number;
   weight: number;
   average_cost: number;
   price: number;
@@ -90,6 +94,17 @@ export interface Status {
   stale_prices: string[];
   warnings: string[];
   cash_by_currency: Record<string, number>;
+  totals?: Totals | null;
+}
+
+/** Footer of the open positions table: everything in AUD. */
+export interface Totals {
+  holdings_value: number;
+  holdings_weight: number | null;
+  holdings_unrealised_pnl: number | null;
+  cash_value: number;
+  cash_weight: number | null;
+  nav: number;
 }
 
 export function getStatus(): Status {

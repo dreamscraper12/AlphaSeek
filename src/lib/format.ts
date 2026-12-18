@@ -33,6 +33,12 @@ export function formatSignedCurrency(value: number, currency: 'AUD' | 'USD'): st
   return `${sign(value, true)}${currencySymbol(currency)}${amount(value, 2)}`;
 }
 
+/** A unit count: shares, contracts or coins. Whole numbers stay whole;
+ *  fractional crypto keeps its precision. A written option is negative. */
+export function formatQuantity(value: number): string {
+  return `${sign(value, false)}${Math.abs(value).toLocaleString('en-AU', { maximumFractionDigits: 8 })}`;
+}
+
 /** A plain proportion, such as a position weight. */
 export function formatPercent(fraction: number): string {
   return `${sign(fraction, false)}${Math.abs(fraction * 100).toFixed(1)}%`;

@@ -1,6 +1,12 @@
 ---
-import { formatCurrency, formatPercent, formatSignedCurrency, formatSignedPercent } from '../lib/format';
-import type { Holding } from '../lib/data';
+import {
+  formatCurrency,
+  formatPercent,
+  formatQuantity,
+  formatSignedCurrency,
+  formatSignedPercent,
+} from '../lib/format';
+import type { Holding, Totals } from '../lib/data';
 import { url } from '../lib/url';
 
 interface Props {
@@ -8,23 +14,31 @@ interface Props {
   // Home shows a compact instrument/weight/return list per the section 13
   // wireframe; /portfolio shows the full breakdown.
   compact?: boolean;
+  // Footer rows on /portfolio: holdings, cash and the whole portfolio in A$.
+  totals?: Totals | null;
 }
 
-const { holdings, compact = false } = Astro.props;
-const columnCount = compact ? 3 : 8;
+const { holdings, compact = false, totals = null } = Astro.props;
+const columnCount = compact ? 3 : 9;
+const DASH = '—';
+
+function signClass(value: number | null | undefined) {
+  return value == null ? undefined : value < 0 ? 'loss' : 'gain';
+}
 ---
 
 <div class="table-scroll">
-  <table class="data-table">
+  <table class:list={['data-table', !compact && totals && 'has-totals']}>
     <thead>
       <tr>
         <th scope="col">Instrument</th>
-        {!compact && <th scope="col">Type</th>}
-        <th scope="col">Weight (%)</th>
+        {!compact && <th scope="col">Units</th>}
         {!compact && <th scope="col">Avg cost (A$)</th>}
         {!compact && <th scope="col">Price (A$)</th>}
-        <th scope="col">Return (%)</th>
+        {!compact && <th scope="col">Value (A$)</th>}
+        <th scope="col">Weight (%)</th>
         {!compact && <th scope="col">Unrealised P&amp;L (A$)</th>}
+        <th scope="col">Return (%)</th>
         {!compact && <th scope="col">Contribution (%)</th>}
       </tr>
     </thead>
@@ -38,23 +52,23 @@ const columnCount = compact ? 3 : 8;
               ) : (
                 h.instrument_id
               )}
+              {!compact && <span class="type">{h.type}</span>}
             </td>
-            {!compact && <td class="type">{h.type}</td>}
-            <td class="numeric">{formatPercent(h.weight)}</td>
+            {!compact && <td class="numeric">{h.quantity == null ? DASH : formatQuantity(h.quantity)}</td>}
             {!compact && <td class="numeric">{formatCurrency(h.average_cost, 'AUD')}</td>}
             {!compact && <td class="numeric">{formatCurrency(h.price, 'AUD')}</td>}
-            <td class:list={['numeric', h.return < 0 ? 'loss' : 'gain']}>
-              {formatSignedPercent(h.return)}
-            </td>
             {!compact && (
-              <td class:list={['numeric', h.unrealised_pnl != null && (h.unrealised_pnl < 0 ? 'loss' : 'gain')]}>
-                {h.unrealised_pnl == null ? '—' : formatSignedCurrency(h.unrealised_pnl, 'AUD')}
+              <td class="numeric">{h.market_value == null ? DASH : formatCurrency(h.market_value, 'AUD')}</td>
+            )}
+            <td class="numeric">{formatPercent(h.weight)}</td>
+            {!compact && (
+              <td class:list={['numeric', signClass(h.unrealised_pnl)]}>
+                {h.unrealised_pnl == null ? DASH : formatSignedCurrency(h.unrealised_pnl, 'AUD')}
               </td>
             )}
+            <td class:list={['numeric', signClass(h.return)]}>{formatSignedPercent(h.return)}</td>
             {!compact && (
-              <td class:list={['numeric', h.contribution < 0 ? 'loss' : 'gain']}>
-                {formatSignedPercent(h.contribution)}
-              </td>
+              <td class:list={['numeric', signClass(h.contribution)]}>{formatSignedPercent(h.contribution)}</td>
             )}
           </tr>
         ))
@@ -69,16 +83,73 @@ const columnCount = compact ? 3 : 8;
         )
       }
     </tbody>
+    {
+      !compact && totals && (
+        <tfoot>
+          <tr>
+            <th scope="row">Total holdings</th>
+            <td colspan="3" />
+            <td class="numeric">{formatCurrency(totals.holdings_value, 'AUD')}</td>
+            <td class="numeric">{totals.holdings_weight == null ? DASH : formatPercent(totals.holdings_weight)}</td>
+            <td class:list={['numeric', signClass(totals.holdings_unrealised_pnl)]}>
+              {totals.holdings_unrealised_pnl == null
+                ? DASH
+                : formatSignedCurrency(totals.holdings_unrealised_pnl, 'AUD')}
+            </td>
+            <td colspan="2" />
+          </tr>
+          <tr>
+            <th scope="row">Cash</th>
+            <td colspan="3" />
+            <td class="numeric">{formatCurrency(totals.cash_value, 'AUD')}</td>
+            <td class="numeric">{totals.cash_weight == null ? DASH : formatPercent(totals.cash_weight)}</td>
+            <td colspan="3" />
+          </tr>
+          <tr class="grand">
+            <th scope="row">Portfolio</th>
+            <td colspan="3" />
+            <td class="numeric">{formatCurrency(totals.nav, 'AUD')}</td>
+            <td colspan="4" />
+          </tr>
+        </tfoot>
+      )
+    }
   </table>
 </div>
 
 <style>
   .type {
+    display: block;
     color: var(--muted);
     font-size: var(--text-sm);
   }
 
   td a {
     text-decoration-color: var(--rule);
+  }
+
+  tfoot th {
+    text-align: left;
+    color: var(--ink);
+    font-size: inherit;
+    border-bottom-color: var(--rule);
+  }
+
+  /* Figures sit on the instrument name's line, not centred against the
+     name and its type beneath. */
+  tbody td {
+    vertical-align: baseline;
+  }
+
+  /* A firmer rule between the positions and their totals. Set on the last
+     body row, since with collapsed borders it would otherwise compete with
+     that row's own bottom rule. */
+  .has-totals tbody tr:last-child > td {
+    border-bottom-color: var(--ink);
+  }
+
+  tfoot tr.grand > * {
+    font-weight: 600;
+    border-bottom: none;
   }
 </style>

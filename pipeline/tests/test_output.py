@@ -67,6 +67,48 @@ def test_status_json_reflects_only_the_latest_day():
         "stale_prices": ["TEST:AAA"],
         "warnings": ["today's warning"],
         "cash_by_currency": {"AUD": 10000.0},
+        # No cost basis passed, so the P&L total can't be formed.
+        "totals": {
+            "holdings_value": 1500.0,
+            "holdings_weight": 1500 / 11650,
+            "holdings_unrealised_pnl": None,
+            "cash_value": 10000.0,
+            "cash_weight": 10000 / 11650,
+            "nav": 11650.0,
+        },
+    }
+
+
+def test_status_json_totals_sum_holdings_and_reconcile_to_nav():
+    # Long TEST:AAA worth A$1,650 against A$1,500 cost (+A$150), and a written
+    # TEST:BBB option worth -A$50 against A$200 premium (+A$150). Cash is
+    # A$10,050, so holdings + cash = A$11,650 = NAV.
+    aaa = InstrumentValuation(
+        instrument_id="TEST:AAA", quantity=Decimal("10"), price=Decimal("110"), currency="USD",
+        price_as_of=date(2026, 1, 6), stale_business_days=0,
+        market_value_local=Decimal("1100"), market_value_aud=Decimal("1650"),
+    )
+    bbb = InstrumentValuation(
+        instrument_id="TEST:BBB", quantity=Decimal("-1"), price=Decimal("0.5"), currency="AUD",
+        price_as_of=date(2026, 1, 6), stale_business_days=0,
+        market_value_local=Decimal("-50"), market_value_aud=Decimal("-50"),
+    )
+    valuation = DailyValuation(
+        date=date(2026, 1, 6), nav_aud=Decimal("11650"), positions=[aaa, bbb],
+        cash_by_currency={"AUD": Decimal("10050")}, cash_aud=Decimal("10050"), warnings=[],
+    )
+    series = [NavPoint(date=date(2026, 1, 6), nav_aud=Decimal("11650"), index=Decimal("10000"), valuation=valuation)]
+    cost_basis = {
+        "TEST:AAA": CostBasis(quantity=Decimal("10"), average_cost_aud=Decimal("150")),
+        "TEST:BBB": CostBasis(quantity=Decimal("-1"), average_cost_aud=Decimal("200")),
+    }
+    assert status_json(series, Decimal("10000"), cost_basis)["totals"] == {
+        "holdings_value": 1600.0,
+        "holdings_weight": pytest.approx(1600 / 11650),
+        "holdings_unrealised_pnl": 300.0,
+        "cash_value": 10050.0,
+        "cash_weight": pytest.approx(10050 / 11650),
+        "nav": 11650.0,
     }
 
 
@@ -78,6 +120,7 @@ def test_status_json_empty_series():
         "stale_prices": [],
         "warnings": [],
         "cash_by_currency": {},
+        "totals": None,
     }
 
 
@@ -182,6 +225,8 @@ def test_holdings_json_computes_weight_return_and_contribution():
         {
             "instrument_id": "TEST:AAA",
             "type": "equity",
+            "quantity": 10.0,
+            "market_value": 1650.0,
             "weight": pytest.approx(1650 / 11650),
             "average_cost": 150.0,
             "price": 165.0,  # 1650 AUD market value / 10 shares
