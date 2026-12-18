@@ -2,7 +2,13 @@
   {
     "instrument_id": "NASDAQ:ANT",
     "type": "equity",
-    "realised_pnl": 241.1548997,
+    "opened": "2026-11-20",
+    "closed": "2026-11-20",
+    "quantity": 11.0,
+    "average_cost": 124.5166,
+    "average_exit": 145.75704542727271,
+    "realised_pnl": 233.6448997,
+    "return": 0.17058324293526106,
     "note_slug": "anthropic-ipo-day-one"
   }
 ]
