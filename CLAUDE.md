@@ -81,7 +81,6 @@ When a task depends on an unchecked item, stop and ask instead of choosing.
 │   │   ├── events.csv
 │   │   ├── manual_marks.csv
 │   │   └── corrections.csv
-│   ├── reconciliation/       # broker statement snapshots, YYYY-MM-DD.csv
 │   ├── benchmark/            # IVV distribution history (owner-maintained, sourced from iShares)
 │   ├── generated/            # pipeline output; committed; never hand-edited
 │   └── cache/                # raw provider data; gitignored
@@ -151,9 +150,6 @@ Overrides provider data for that instrument and date.
 `ex_date, amount_per_unit, currency, source, note`
 IVV's distribution history, used to build the total-return benchmark index (section 9: distributions reinvested on the ex-date). Not part of the ledger — it's reference data about the benchmark instrument, not the owner's own activity — but maintained the same way as a manual mark: real, sourced figures the owner copies in from iShares' published distribution history (never invented; see ground rule 4), each row citing where it came from in `source`.
 
-**reconciliation/YYYY-MM-DD.csv**
-`instrument_id, quantity`, plus `CASH:<CCY>` rows, copied from a broker statement. Instrument IDs, quantities and cash balances only: never account numbers, names, addresses or statement images, because the repo is public.
-
 ## 8. Valuation rules
 
 Valuation date D is a Sydney business day. The daily job runs the following morning, Sydney time, after the US close, and values D using:
@@ -211,7 +207,6 @@ Fail the build on:
 - A short position in anything other than an option
 - An option with open quantity after expiry and no event row
 - A `note_slug` that doesn't match a note
-- A mismatch against the latest file in `data/reconciliation/`
 - A missing price with no fallback
 
 Warn on:
@@ -404,7 +399,6 @@ Done when: with only the inception deposit in the ledger, the site builds, deplo
 
 **Phase 2: trust and depth**
 - Option price adapter and daily quote archive.
-- Broker reconciliation, with "Reconciled with broker statement on {date}" on `/portfolio`.
 - Disclosure lag: CI finds the commit that first added each trade and shows the gap between execution and disclosure in the journal. No policy window is stated in the repo (see the 2026-09-20 trading policy decision), so show the gap without flagging; add flagging only if the owner publishes a window. Commit times are self-reported, so present this as transparency, not proof.
 - AI vs Human scoreboard on `/method`: for notes with `ai_fair_value`, compare both estimates with the price after 6 and 12 months. Say plainly that this is an imperfect measure of valuation quality.
 - Attribution chart, interactive sensitivity grid, RSS feed, Open Graph images per note, email signup (ask the owner which provider).
@@ -446,3 +440,5 @@ Append rows; never delete.
 | 2026-09-26 | MDX integration added | Section 14 specifies MDX notes, but `@astrojs/mdx` had never been installed, so no note could have rendered. Found while publishing the first post |
 | 2026-12-18 | Contribution dropped from the `/portfolio` holdings table | Owner's call. The table gained units, value and total rows, and per-holding contribution already appears, with closed positions included, in the attribution table on `/performance`. `holdings.json` still carries it |
 | 2026-12-18 | Position P&L includes brokerage fees | Owner's call. Average cost and realised and unrealised P&L were price-only, so a closed position's gain overstated what was kept (NASDAQ:ANT by its A$7.51 sale fee). Fees now go into average cost on a buy and come off proceeds on a sale, converted to AUD at the trade date. Changes P&L figures already published; TWR, NAV and attribution are unaffected, since they already reflected fees through cash |
+| 2026-12-18 | Broker reconciliation dropped from the plan | Owner's call. Git history, with every ledger change timestamped and public, is the audit trail. It was never built, so nothing on the site changes |
+| 2026-12-18 | Ledger restated to A$10,000 starting cash | Owner's call. The portfolio was always A$10,000 of committed capital, but the ledger recorded only the cash used at first (A$3,722) and treated later funding (the IPO shares, A$2,000 for NVDA) as new deposits. That made the dollar chart jump and measured the early TSM loss against A$3,722 instead of A$10,000. Opening cash is now A$10,000 and later buys are paid from it; see `corrections.csv`. Published figures change: return since inception moves from about −3.3% to about +2.4% as of 17 Dec 2026, mainly because the TSM loss is now measured against the full A$10,000 |

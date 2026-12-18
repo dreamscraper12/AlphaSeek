@@ -1,1 +1,5 @@
 date,file,key,change,reason
+2026-12-18,cashflows.csv,2026-10-23 DEPOSIT AUD,"Amount changed from 3706.64 to 9984.44, so opening cash with the US$10.93 totals A$10,000","The portfolio was always A$10,000 of committed capital. Only the cash used at first had been recorded, which understated the starting point and made later funding look like new deposits"
+2026-12-18,cashflows.csv,2026-11-20 DEPOSIT USD NASDAQ:ANT,"Removed the US$913.00 deposit of IPO shares","The IPO allocation is now paid from the A$10,000, through the conversion added to fx.csv, rather than treated as shares arriving from outside the portfolio"
+2026-12-18,cashflows.csv,2026-11-20 DEPOSIT AUD,"Removed the A$2,000.00 deposit","NVDA was bought from the A$10,000, so no new money came in"
+2026-12-18,fx.csv,2026-11-20T03:50:00+11:00 AUD->USD,"Added a conversion of A$1,369.68 to US$913.00","Funds the IPO allocation (trade T2) from the portfolio's AUD cash, at the ECB reference rate for 20 Nov 2026 (1.5002) used elsewhere in the ledger"

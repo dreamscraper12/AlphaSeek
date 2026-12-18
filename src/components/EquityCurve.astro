@@ -83,7 +83,9 @@ const chartData = JSON.stringify({ portfolio, benchmark });
         legend: { show: false },
         axes: [
           { stroke: muted, grid: { stroke: rule, width: 1 }, ticks: { stroke: rule } },
-          { stroke: muted, grid: { stroke: rule, width: 1 }, ticks: { stroke: rule } },
+          // Wide enough for five-digit values such as 10,500, which the
+          // default width clipped to "0,500".
+          { stroke: muted, grid: { stroke: rule, width: 1 }, ticks: { stroke: rule }, size: 64 },
         ],
         series: [
           {},
