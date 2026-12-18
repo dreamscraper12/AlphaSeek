@@ -1,0 +1,122 @@
+---
+title: "Nvidia: buying the scandal, not the business"
+instrument_id: NASDAQ:NVDA
+published_at: 2026-12-19T09:00:00+11:00
+status: open
+price_at_publication: 137.77
+currency: USD
+fair_value: 188.00
+valuation_method: DCF and relative valuation (P/E), blended 50/50
+key_assumptions:
+  wacc: 0.1128
+  terminal_growth: 0.03
+  forecast_years: 10
+sensitivity:
+  wacc: [0.1028, 0.1128, 0.1228]
+  terminal_growth: [0.025, 0.03, 0.035]
+  values:
+    - [217.22, 223.05, 229.72]
+    - [192.72, 196.75, 201.28]
+    - [173.23, 176.09, 179.26]
+kill_criteria:
+  - An export-control fine or settlement above US$20bn, or lost export licences beyond China
+  - A restatement of previously reported results
+  - Q4 FY27 revenue below US$126bn, the bottom of guidance, or a FY28 growth outlook below 40%
+  - Nvidia records a loss or payment above US$10bn under its neocloud capacity backstops or lease guarantees
+  - The FY27 10-K is filed late, or reports new material weaknesses
+ai:
+  used_for: [gathering results, filings and market data, first-draft DCF and relative valuation, charts, first draft]
+  human: [the decision to buy, the holding period, the view on the scandal and the material weakness, valuation inputs, scenario probabilities, kill criteria]
+model_file: /models/nvda-2026-12.xlsx
+---
+
+import ChartFigure from '../../components/ChartFigure.astro';
+import { url as siteUrl } from '../../lib/url';
+import Price from '../../assets/notes/nvidia-scandal-discount/price.svg';
+import Valuation from '../../assets/notes/nvidia-scandal-discount/valuation.svg';
+
+## Summary
+
+I bought 10 Nvidia shares at US$126.28 on 10 Dec 2026, after a fall of nearly 50% driven by a governance scandal and export probes, not by the business. Revenue still doubled last quarter, China sales are already out of the numbers, and I think the fines are survivable. On my numbers it is worth about US$188 a share. I plan to hold it short term.
+
+## What happened
+
+Nvidia's share price peaked at US$239.24 on 6 Oct. It fell through November as the AI trade cooled, then the scandal hit:
+
+- **11 Nov:** CEO Jensen Huang resigned amid scrutiny of his conduct and of Nvidia chips reaching China. He forfeited about US$189m of unvested equity.
+- **20 Nov:** Reuters reported that the SEC was examining Nvidia's accounting. The stock closed at US$125.53.
+- **23 Nov:** the board reinstated Huang as CEO and chair, citing input from senior levels of the US government that his return posed no national security risk. The stock rose 31% that day.
+- **7 Dec:** CBS reported a 2020 agreement with Beijing to keep supplying China, made to win approval for the Mellanox deal. The stock fell about 6%.
+- **10 Dec:** the delayed 10-Q disclosed material weaknesses in internal controls and cut Huang's salary to US$1 through fiscal 2028. The stock fell 5.5%, and I bought that afternoon.
+
+<ChartFigure
+  svg={Price}
+  label="Line chart of Nvidia's daily closing price from 21 Sep to 17 Dec 2026. It peaked near 239 in early October, fell to 173.73 on 11 Nov when Huang resigned, hit 125.53 on 20 Nov, jumped to 165.05 on 23 Nov when he was reinstated, then slid to 130.87 on 7 Dec and 119.22 on 15 Dec before closing at 137.77 on 17 Dec. I bought at 126.28 on 10 Dec."
+  columns={['Date', 'Event', 'Close (US$)']}
+  rows={[
+    ['6 Oct', '52-week closing high', '239.24'],
+    ['11 Nov', 'Huang resigns', '173.73'],
+    ['20 Nov', 'Report of SEC accounting probe', '125.53'],
+    ['23 Nov', 'Huang reinstated', '165.05'],
+    ['7 Dec', 'Report of 2020 China agreement', '130.87'],
+    ['10 Dec', 'Delayed 10-Q; I bought at 126.28', '125.57'],
+    ['15 Dec', 'Low close', '119.22'],
+    ['17 Dec', 'Latest close', '137.77'],
+  ]}
+/>
+
+## Thesis
+
+**The business hasn't broken.** Q3 FY27 revenue was US$115.8bn, up 103% on a year earlier. Data centre revenue was US$107.6bn, up 110%. The GAAP gross margin was 74.8%, and free cash flow was US$43.8bn in the quarter. Guidance for Q4 is US$130bn.
+
+**China is already gone.** The Q4 guidance assumes no data centre compute revenue from China. Tighter export rules can't take away revenue that isn't in the numbers.
+
+**The material weaknesses are about governance, not the economics.** They followed the scandal around the CEO, and Nvidia did not restate any results. Cash flow, margins and customer demand are the same as before.
+
+**Nvidia is too important to fail.** It is central to the US AI industry. The board said US government input shaped Huang's return, and I don't expect the government to cripple its own champion over the China findings. I expect fines, not a break-up.
+
+**The price already assumes the worst.** At US$137.77 the stock trades at about 11 times next-12-month earnings, against a five-year average of about 36 times.
+
+## What I think it's worth
+
+I built a DCF with bear, base and bull cases, and cross-checked it against a P/E multiple. <a href={siteUrl('/models/nvda-2026-12.xlsx')}>Download the model (Excel)</a>.
+
+<ChartFigure
+  svg={Valuation}
+  label="Range chart in US$ per share. DCF: bear 71, base 197, bull 312, probability-weighted 176. Relative valuation: bear 98, base 212, bull 354, weighted 200. Reference lines at my cost of 126.38 and the 17 Dec close of 137.77."
+  columns={['US$ per share', 'Bear (35%)', 'Base (45%)', 'Bull (20%)', 'Weighted']}
+  rows={[
+    ['DCF', '71.03', '196.75', '312.49', '175.89'],
+    ['Relative valuation', '97.54', '211.84', '353.95', '200.26'],
+    ['Blended', '84.28', '204.30', '333.22', '188.07'],
+  ]}
+/>
+
+- **DCF base case:** FY27 revenue of about US$424bn grows 55% in FY28, below the company's outlook of about 75% and consensus of about 69%. Growth then slows to 3% by FY37. The operating margin eases from about 65% to 58%. I deduct US$15bn for fines, litigation and guarantees. The WACC is 11.3%: a 4.9% risk-free rate, a beta of 1.5 and a 4.25% equity risk premium.
+- **Bear case:** hyperscaler capex growth slows sharply, revenue grows 15% in FY28 then falls 15% in FY29, the margin drops to 45%, and I deduct US$60bn. I give this a 35% probability, higher than usual, because the size of the fines and guarantees is unknown.
+- **Bull case:** the company meets its growth outlook, the margin holds at 63%, and the scandal fades.
+- **Relative valuation:** 15 times FY28 earnings per share in the base case, 10 times in the bear case and 22 times in the bull case.
+- **Blended:** about US$188 a share, 36% above the 17 Dec close.
+
+A 1% change in WACC moves the base case between about US$159 and US$258.
+
+## Risks
+
+- **Export-control enforcement.** Nvidia is reviewing deliveries of controlled products in Taiwan involving one customer. It says material fines are reasonably possible but can't estimate a range. The 2020 China agreement adds to the scrutiny.
+- **Guarantees it hasn't sized.** Nvidia has agreed to buy capacity that neoclouds can't sell, and it guarantees leases at an SB Energy campus. The 10-Q gives no dollar amount for either. Nscale, a developer Nvidia backs, paused a West Virginia data centre after it couldn't get financing.
+- **Investigations and lawsuits.** The SEC, DOJ, Commerce Department and state authorities are reported to be looking at related matters, and securities class actions were filed in November and December.
+- **Customers spending less.** If hyperscaler capex grows 25% to 50% rather than the company's outlook, or customers move to their own chips, growth slows sharply. Days sales outstanding rose from 60 to 64.
+- **Key person.** The company's direction rests heavily on Huang, and his conduct is still under review.
+
+## Sources
+
+- NVIDIA, Q3 FY27 results press release, 19 Nov 2026
+- Constellation Research, Nvidia's 10-Q, Dec 2026; Stockanalysis.com and Stock Titan, late 10-Q coverage, Dec 2026
+- Axios, "Nvidia board reinstates Jensen Huang as CEO", 23 Nov 2026
+- Panda Forecast, CBS report on the 2020 China agreement, 7 Dec 2026
+- Finviz, Nscale financing and regulatory concerns, Dec 2026
+- TIKR, Nvidia growth outlook, consensus and valuation, 19 Nov 2026
+- Trading Economics and Journal Arta, US 10-year Treasury yield, 14 Dec 2026
+- Interactive Brokers, price history
+
+*The above reflects my personal views and opinions. This isn't financial advice.*
