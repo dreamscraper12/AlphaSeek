@@ -1,8 +1,11 @@
 {
-  "last_valuation_date": "2026-12-24",
+  "last_valuation_date": "2026-12-25",
   "inception_date": "2026-10-23",
   "inception_deposit": 10000.00432,
-  "stale_prices": [],
+  "stale_prices": [
+    "NASDAQ:NVDA",
+    "NYSE:TSM"
+  ],
   "warnings": [],
   "cash_by_currency": {
     "USD": 1073.7485,
