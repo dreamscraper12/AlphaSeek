@@ -1,24 +1,21 @@
 {
-  "last_valuation_date": "2026-12-25",
+  "last_valuation_date": "2026-12-28",
   "inception_date": "2026-10-23",
   "inception_deposit": 10000.00432,
-  "stale_prices": [
-    "NASDAQ:NVDA",
-    "NYSE:TSM"
-  ],
+  "stale_prices": [],
   "warnings": [],
   "cash_by_currency": {
     "USD": 1073.7485,
     "AUD": 3106.07
   },
   "totals": {
-    "holdings_value": 5381.43002793,
-    "holdings_weight": 0.530966088097695,
-    "holdings_unrealised_pnl": -128.66321207,
-    "holdings_return": -0.02335046004956533,
+    "holdings_value": 5394.3259886002,
+    "holdings_weight": 0.5313484873024104,
+    "holdings_unrealised_pnl": -115.7672513998,
+    "holdings_return": -0.021010034922712126,
     "closed_realised_pnl": 233.6448997,
-    "cash_value": 4753.73707325,
-    "cash_weight": 0.469033911902305,
-    "nav": 10135.16710118
+    "cash_value": 4757.81731755,
+    "cash_weight": 0.46865151269758965,
+    "nav": 10152.1433061502
   }
 }
