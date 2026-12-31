@@ -538,5 +538,20 @@
     "date": "2026-12-29",
     "instrument_id": "CASH_AND_FX",
     "contribution": -0.0001586485436059871
+  },
+  {
+    "date": "2026-12-30",
+    "instrument_id": "NASDAQ:NVDA",
+    "contribution": -0.004164757119606476
+  },
+  {
+    "date": "2026-12-30",
+    "instrument_id": "NYSE:TSM",
+    "contribution": 0.0005193563065657915
+  },
+  {
+    "date": "2026-12-30",
+    "instrument_id": "CASH_AND_FX",
+    "contribution": 0.0008531656173647007
   }
 ]

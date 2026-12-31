@@ -1,5 +1,5 @@
 {
-  "last_valuation_date": "2026-12-29",
+  "last_valuation_date": "2026-12-30",
   "inception_date": "2026-10-23",
   "inception_deposit": 10000.00432,
   "stale_prices": [],
@@ -9,13 +9,13 @@
     "AUD": 3106.07
   },
   "totals": {
-    "holdings_value": 5312.164352,
-    "holdings_weight": 0.5276091164407721,
-    "holdings_unrealised_pnl": -197.928888,
-    "holdings_return": -0.035921150401440394,
+    "holdings_value": 5275.461104,
+    "holdings_weight": 0.525430842117987,
+    "holdings_unrealised_pnl": -234.632136,
+    "holdings_return": -0.04258224421625214,
     "closed_realised_pnl": 233.6448997,
-    "cash_value": 4756.2066948,
-    "cash_weight": 0.47239088355922787,
-    "nav": 10068.3710468
+    "cash_value": 4764.7966828,
+    "cash_weight": 0.47456915788201304,
+    "nav": 10040.2577868
   }
 }
