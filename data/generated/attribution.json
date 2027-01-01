@@ -191,13 +191,13 @@
   },
   {
     "date": "2026-11-20",
-    "instrument_id": "NYSE:TSM",
-    "contribution": -0.029131631811351425
+    "instrument_id": "NASDAQ:ANT",
+    "contribution": 0.025187982780389116
   },
   {
     "date": "2026-11-20",
-    "instrument_id": "NASDAQ:ANT",
-    "contribution": 0.025187982780389116
+    "instrument_id": "NYSE:TSM",
+    "contribution": -0.029131631811351425
   },
   {
     "date": "2026-11-20",
@@ -553,5 +553,20 @@
     "date": "2026-12-30",
     "instrument_id": "CASH_AND_FX",
     "contribution": 0.0008531656173647007
+  },
+  {
+    "date": "2026-12-31",
+    "instrument_id": "NASDAQ:NVDA",
+    "contribution": -0.0031898682962210653
+  },
+  {
+    "date": "2026-12-31",
+    "instrument_id": "NYSE:TSM",
+    "contribution": -0.0023920794176794393
+  },
+  {
+    "date": "2026-12-31",
+    "instrument_id": "CASH_AND_FX",
+    "contribution": -0.00022458306329191033
   }
 ]

@@ -1,39 +1,39 @@
 {
   "portfolio": {
     "returns": {
-      "1M": 0.005054899624220998,
-      "3M": 0.0040253449410509855,
-      "YTD": 0.0040253449410509855,
-      "1Y": 0.0040253449410509855,
-      "since_inception": 0.0040253449410509855
+      "1M": -0.000780982583215075,
+      "3M": -0.0018045591254304578,
+      "YTD": -0.0018045591254304578,
+      "1Y": -0.0018045591254304578,
+      "since_inception": -0.0018045591254304578
     },
     "annualised_return": null,
-    "annualised_volatility": 0.23642786868728466,
+    "annualised_volatility": 0.23443102596579748,
     "max_drawdown": {
       "peak_date": "2026-10-28",
       "trough_date": "2026-11-05",
       "drawdown": -0.07106961950795955
     },
-    "current_drawdown": -0.0212421265828015,
+    "current_drawdown": -0.026925314298217862,
     "beta": null,
     "correlation": null,
-    "excess_return": -0.038513201314455625
+    "excess_return": -0.034018215513095654
   },
   "benchmark": {
     "returns": {
-      "1M": 0.027265328269126424,
-      "3M": 0.042538546255506605,
-      "YTD": 0.042538546255506605,
-      "1Y": 0.042538546255506605,
-      "since_inception": 0.042538546255506605
+      "1M": 0.01709169831795985,
+      "3M": 0.0322136563876652,
+      "YTD": 0.0322136563876652,
+      "1Y": 0.0322136563876652,
+      "since_inception": 0.0322136563876652
     },
     "annualised_return": null,
-    "annualised_volatility": 0.16063389736199007,
+    "annualised_volatility": 0.16078635542215028,
     "max_drawdown": {
       "peak_date": "2026-11-13",
       "trough_date": "2026-11-23",
       "drawdown": -0.04550962703648849
     },
-    "current_drawdown": -0.0023712290870768014
+    "current_drawdown": -0.01225135028323014
   }
 }
